@@ -24,7 +24,7 @@
     "evidence-first-verification": {
       "prefix": "EVID",
       "previousPrefixes": [],
-      "highWater": 3
+      "highWater": 4
     }
   },
   "unassignedPrefixes": {}

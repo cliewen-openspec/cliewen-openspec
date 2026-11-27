@@ -312,3 +312,70 @@ test('each required type needs passing execution evidence [EVID-001] [Test-type:
     }
   }
 });
+
+test('report the assessed capability during staged adoption [EVID-004] [Test-type: Integration] [Case: staged-capability] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+  const report = path.join(f.root, '.cliewen-openspec/evidence.json');
+  const scope = {capability: 'count'};
+  function run(args, expected = 0) {
+    const env = {...process.env};
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, args, {cwd: f.root, encoding: 'utf8', env, timeout: 30000});
+    assert.equal(result.status, expected, result.stderr || result.stdout);
+    return result.stdout;
+  }
+  const checkArgs = [cli, 'check', '--capability', 'count'];
+  const verify = expected => JSON.parse(run([...checkArgs, '--json'], expected));
+  f.write('.gitignore', '/reports/\n');
+  f.write('openspec/specs/count/spec.md', requirement('COUNT-001').replace('Test-type: Unit', 'Test-type: Unit\nTest-type: Integration'));
+  f.write('openspec/specs/billing/spec.md', '#### Scenario: Reject a negative bill\n- **THEN** billing rejects the input\n');
+  f.write('billing.cjs', "module.exports = amount => { if (amount < 0) throw new Error('Negative bill'); return amount; };\n");
+  f.write('billing.test.cjs', "require('node:test')('external billing verification', () => require('node:assert/strict').throws(() => require('./billing.cjs')(-1), /Negative bill/));\n");
+  f.write('openspec/changes/adjust-count/specs/count/spec.md', '## ADDED Requirements\n' + requirement('COUNT-001'));
+  f.write('openspec/changes/refactor-count/.openspec.yaml', 'schema: cliewen-delivery\nskip_specs: true\n');
+  f.write('openspec/changes/explore-count/.openspec.yaml', 'schema: cliewen-discovery\n');
+  f.commit();
+  run(['--test', 'billing.test.cjs']);
+
+  const requested = {kind: 'capability', name: 'count'};
+  const selected = {source: 'permanent-specs', scenarioCount: 1, capabilities: ['count']};
+  const summary = {requested, selected, evidenceStatus: 'assessed', outsideScopeCapabilities: ['billing']};
+  f.collect([f.positive], {scope});
+  f.write('reports/unit.json', fs.readFileSync(report));
+  f.collect([{...f.negative, testType: 'Integration'}], {scope});
+  f.write('reports/integration.json', fs.readFileSync(report));
+  run([cli, 'evidence', 'compose', 'reports/unit.json', 'reports/integration.json']);
+  assert.deepEqual(verify(0).assessment, summary);
+  assert.match(run(checkArgs), /Requested scope: capability count\./);
+  assert.match(run(checkArgs), /Outside the selection: billing\./);
+  const whole = JSON.parse(run([cli, 'check', '--json'], 1));
+  assert.deepEqual(whole.assessment.requested, {kind: 'permanent-specs'});
+  assert.equal(whole.assessment.evidenceStatus, 'unavailable');
+  assert.ok(whole.findings.some(finding => finding.code === 'missing-ac-id'));
+
+  f.collect([f.positive], {scope, revision: 'f'.repeat(40)});
+  assert.equal(verify(1).assessment.evidenceStatus, 'unavailable');
+  f.collect([f.positive], {scope: {change: 'different'}});
+  assert.equal(verify(1).assessment.evidenceStatus, 'unavailable');
+  fs.unlinkSync(report);
+  assert.deepEqual(verify(1).assessment, {...summary, evidenceStatus: 'unavailable'});
+
+  f.collect([f.positive], {scope: {change: 'adjust-count'}});
+  const delta = JSON.parse(run([cli, 'check', '--change', 'adjust-count', '--json']));
+  assert.deepEqual(delta.assessment, {...summary, requested: {kind: 'change', name: 'adjust-count'}, selected: {...selected, source: 'change-deltas'}});
+  f.collect([f.positive, {...f.negative, testType: 'Integration'}], {scope: {change: 'refactor-count'}});
+  const refactor = JSON.parse(run([cli, 'check', '--change', 'refactor-count', '--json'], 1));
+  assert.equal(refactor.assessment.selected.source, 'permanent-specs');
+  assert.deepEqual(refactor.assessment.outsideScopeCapabilities, []);
+  const discovery = JSON.parse(run([cli, 'check', '--change', 'explore-count', '--json']));
+  assert.equal(discovery.assessment.evidenceStatus, 'not-assessed');
+  assert.equal(discovery.assessment.selected, null);
+
+  f.settings.features.evidence = false;
+  f.write('.cliewen-openspec/config.yaml', stringify(f.settings));
+  f.commit();
+  const disabled = verify(0);
+  assert.deepEqual(disabled.assessment, {requested, selected: null, evidenceStatus: 'not-assessed', outsideScopeCapabilities: ['billing', 'count']});
+  assert.ok(disabled.findings.some(finding => finding.code === 'evidence-disabled'));
+});

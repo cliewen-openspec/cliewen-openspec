@@ -4,6 +4,8 @@ Changes that matter to projects using Cliewen for OpenSpec.
 
 ## Unreleased
 
+- See which capabilities and scenarios a check assessed. Terminal and JSON output show the selection, evidence status, and capabilities outside it. [Read the assessment scope](docs/testing/evidence.md#see-what-the-checker-assessed)
+
 - Combine revision-matched evidence from different test runners and retain each runner exit code. [Combine reports](docs/testing/evidence.md#combine-reports-from-different-runners)
 
 ## 0.7.0 (2026-11-27)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import {coordinate, syncIds, resumeIds, abandonRequest} from './ac-coordination.js';
 import path from 'node:path';
-import { applyProfile, check, lifecycle, uninstall, nextId, renamePrefix, capabilityForPrefix, recover, version } from './core.js';
+import { applyProfile, checkReport, lifecycle, uninstall, nextId, renamePrefix, capabilityForPrefix, recover, version } from './core.js';
 import {selectSetupProfile} from './setup-profile.js';
 
 const args = process.argv.slice(2);
@@ -98,9 +98,17 @@ try {
   else if (command === 'uninstall') console.log(JSON.stringify({dryRun: dry, ...uninstall(root, dry, replacement)}, null, 2));
   else if (command === 'recover') { if (!dry) recover(root); console.log('Recovery complete'); }
   else if (command === 'check') {
-    const findings = check(root, change, failPending, capability); const ok = !findings.some(f => f.severity === 'error');
-    console.log(json ? JSON.stringify({ ok, findings }, null, 2) : findings.map(f => `${f.severity.toUpperCase()} ${f.code}: ${f.message}`).join('\n'));
-    process.exitCode = ok ? 0 : 1;
+    const result = checkReport(root, change, failPending, capability);
+    const {requested, selected, evidenceStatus, outsideScopeCapabilities} = result.assessment;
+    const name = requested.name === undefined ? requested.kind : `${requested.kind} ${requested.name}`;
+    console.log(json ? JSON.stringify(result, null, 2) : [
+      `Requested scope: ${name}.`,
+      ...(selected ? [`Selected: ${selected.scenarioCount} scenarios from ${selected.source} (${selected.capabilities.join(', ') || 'no named capabilities'}).`] : []),
+      `Execution evidence: ${evidenceStatus}.`,
+      ...(outsideScopeCapabilities.length ? [`Outside the selection: ${outsideScopeCapabilities.join(', ')}.`] : []),
+      ...result.findings.map(f => `${f.severity.toUpperCase()} ${f.code}: ${f.message}`),
+    ].join('\n'));
+    process.exitCode = result.ok ? 0 : 1;
   } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {

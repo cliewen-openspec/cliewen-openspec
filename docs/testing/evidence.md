@@ -163,6 +163,18 @@ The adapter records `scope: {"capability":"export"}`, the tested revision, and t
 
 Use the same capability name for both commands. The most recent collection replaces the configured report. After synchronization or archive changes the tested revision, commit the intended edits and collect again. CI can use the check's exit code directly. [Exit codes](../guide/cli.md#check)
 
+## See what the checker assessed
+
+The development CLI reports assessment scope. When you adopt Cliewen one capability at a time, keep the other project checks in CI. For example, compose the reports for `checkout` and run `cliewen-openspec check --capability checkout --json`. If `billing` has a permanent spec and still uses the existing project checks, it appears in `assessment.outsideScopeCapabilities`.
+
+Read `ok` or the exit code for the pass or fail result. Use `assessment.requested` for the requested scope and `assessment.selected` for the source specs, capabilities, and count of selected scenarios. A delta selection covers the scenarios in that change. A change that uses `skip_specs` and checks evidence selects permanent specs.
+
+| `assessment.evidenceStatus` | Meaning |
+|---|---|
+| `assessed` | The checker evaluated a report attributable to the selection and current revision. Read the findings for failures or missing required results. |
+| `unavailable` | The checker selected scenarios but lacked a usable report for them. Findings identify missing, stale, mismatched, or unverifiable evidence. |
+| `not-assessed` | Execution evidence was disabled or the workflow stopped before product evidence checks. |
+
 ## Check evidence before merge
 
 Have CI check out the integration candidate selected by your host and set `CANDIDATE_SHA` to its full commit SHA. Install dependencies with `npm ci`. Then run this shell step in the clean checkout. Replace `export` and the test file with the capability and tests your project uses.

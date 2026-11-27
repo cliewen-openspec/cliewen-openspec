@@ -554,6 +554,42 @@ export function scenarios(root: string, change?: string, capability?: string): {
 }
 export function git(root: string, args: string[]): string { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
 export function check(root: string, change?: string, failPending = false, capability?: string): Finding[] {
+  return evaluateCheck(root, change, failPending, capability).findings;
+}
+
+export function checkReport(root: string, change?: string, failPending = false, capability?: string) {
+  const {findings, selection, evidenceStatus} = evaluateCheck(root, change, failPending, capability);
+  const requested = capability ? {kind: 'capability', name: capability}
+    : change ? {kind: 'change', name: change} : {kind: 'permanent-specs'};
+  const capabilitiesFromFiles = (files: string[], specRoot: string) => [...new Set(files.flatMap(file => {
+    const parts = path.relative(specRoot, file).split(path.sep);
+    return parts.length > 1 ? [parts.slice(0, -1).join('/')] : [];
+  }))].sort();
+  const permanentRoot = local(root, 'openspec/specs');
+  const selected = selection && {
+    source: selection.source,
+    scenarioCount: selection.scenarios.length,
+    capabilities: capabilitiesFromFiles(selection.scenarios.map(scenario => path.join(root, scenario.file)),
+      selection.source === 'permanent-specs' ? permanentRoot : local(root, `openspec/changes/${change}/specs`)),
+  };
+  const allCapabilities = capabilitiesFromFiles(markdowns(permanentRoot), permanentRoot);
+  return {
+    ok: !findings.some(finding => finding.severity === 'error'),
+    findings,
+    assessment: {
+      requested,
+      selected: selected ?? null,
+      evidenceStatus,
+      outsideScopeCapabilities: allCapabilities.filter(name => !selected?.capabilities.includes(name)),
+    },
+  };
+}
+
+function evaluateCheck(root: string, change?: string, failPending = false, capability?: string) {
+  let selection: {source: 'permanent-specs' | 'change-deltas'; scenarios: ReturnType<typeof scenarios>} | undefined;
+  let evidenceStatus: 'not-assessed' | 'unavailable' | 'assessed' = 'not-assessed';
+  const finish = () => ({findings, selection, evidenceStatus});
+  let skipSpecs = false;
   const findings: Finding[] = []; const add = (code: string, message: string, severity: Finding['severity'] = 'error') => findings.push({ code, severity, message });
   const c = config(root);
   const selected = capability === undefined ? undefined : scenarios(root, change, capability);
@@ -572,36 +608,40 @@ export function check(root: string, change?: string, failPending = false, capabi
   try { validateRegistry(root, c); } catch (e) { add('invalid-ac-registry', e instanceof Error ? e.message : String(e)); }
   if (change && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) {
     const metadata = local(root, `openspec/changes/${change}/.openspec.yaml`);
-    const selection = fs.existsSync(metadata) ? parse(read(metadata)) : undefined;
-    if (selection?.schema === 'cliewen-discovery') {
+    const metadataValues = fs.existsSync(metadata) ? parse(read(metadata)) : undefined;
+    skipSpecs = metadataValues?.skip_specs === true;
+    if (metadataValues?.schema === 'cliewen-discovery') {
       if (c.features.evidence) add('discovery-review-required', 'Installation and registry checks only: review investigation sources, experiment outcomes, uncertainty, and the decision. Discovery findings do not prove product behavior.', 'info');
       else add('evidence-disabled', 'Evidence was explicitly disabled', 'info');
-      return findings;
+      return finish();
     }
-    if (selection?.schema === 'cliewen-all') {
+    if (metadataValues?.schema === 'cliewen-all') {
       const decisionPath = local(root, `openspec/changes/${change}/decision.md`);
       const frontmatter = fs.existsSync(decisionPath) ? read(decisionPath).match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/) : undefined;
       const decision = frontmatter ? parse(frontmatter[1]) : undefined;
       if (!decision || decision.type !== 'decision' || !['delivery', 'no-change', 'further-investigation'].includes(decision.outcome) || !['proposed', 'accepted'].includes(decision.status)) {
         add('all-decision-required', 'decision.md needs type: decision, status: proposed or accepted, and outcome: delivery, no-change, or further-investigation');
-        return findings;
+        return finish();
       }
       if (decision.outcome !== 'delivery') {
-        if (selection.skip_specs !== true) add('all-outcome-conflict', 'A no-delivery outcome requires skip_specs: true in .openspec.yaml');
+        if (metadataValues.skip_specs !== true) add('all-outcome-conflict', 'A no-delivery outcome requires skip_specs: true in .openspec.yaml');
         if (markdowns(local(root, `openspec/changes/${change}/specs`)).length) add('all-outcome-conflict', 'A no-delivery outcome must not contain product spec deltas');
         add('discovery-review-required', 'No-delivery outcome: review investigation evidence and recommendation. Product execution evidence is not assessed.', 'info');
-        return findings;
+        return finish();
       }
-      if (selection.skip_specs === true) { add('all-outcome-conflict', 'Delivery must not skip product specs'); return findings; }
-      if (decision.status !== 'accepted') { add('all-decision-unaccepted', 'Delivery requires an accepted decision following human agreement; artifact completion is not approval'); return findings; }
+      if (metadataValues.skip_specs === true) { add('all-outcome-conflict', 'Delivery must not skip product specs'); return finish(); }
+      if (decision.status !== 'accepted') { add('all-decision-unaccepted', 'Delivery requires an accepted decision following human agreement; artifact completion is not approval'); return finish(); }
     }
   }
   if (!c.features.evidence) {
     add('evidence-disabled', 'Evidence was explicitly disabled', 'info');
     if ([c.testing.quality.coverage.mode, c.testing.quality.effectiveness.mode, c.testing.lifecycle.mode].includes('review')) add('quality-evidence-unavailable', 'Test policy review remains advisory: enable evidence for execution-backed assessment.', 'warning');
-    return findings;
+    return finish();
   }
-  const specs = selected ?? scenarios(root, change); const ids = new Set<string>();
+  const specs = selected ?? scenarios(root, change);
+  selection = {source: change && !skipSpecs ? 'change-deltas' : 'permanent-specs', scenarios: specs};
+  evidenceStatus = 'unavailable';
+  const ids = new Set<string>();
   for (const s of specs) { if (!s.id) add('missing-ac-id', `${s.file}: ${s.title}`); else if (ids.has(s.id)) add('duplicate-ac-id', s.id); else ids.add(s.id); }
   const requiredTypes = new Map(specs.map(s => [s.id, s.testTypes]));
   for (const s of specs) {
@@ -611,7 +651,7 @@ export function check(root: string, change?: string, failPending = false, capabi
     for (const type of s.testTypes) if (!Object.hasOwn(c.testing.types, type)) add('unknown-test-type', `${s.id}: ${type}`);
   }
   const reportPath = local(root, c.evidence.report);
-  if (!fs.existsSync(reportPath)) { add('evidence-not-configured', `No report at ${c.evidence.report}`); return findings; }
+  if (!fs.existsSync(reportPath)) { add('evidence-not-configured', `No report at ${c.evidence.report}`); return finish(); }
   const report = JSON.parse(read(reportPath));
   if (!report || report.version !== 1 || typeof report.revision !== 'string' || !/^[a-f0-9]{40,64}$/.test(report.revision) || !Array.isArray(report.results)) throw Error('Invalid evidence report: expected version 1, full revision and results');
   if (report.scope !== undefined) {
@@ -660,6 +700,9 @@ export function check(root: string, change?: string, failPending = false, capabi
     }
   }
   findings.push(...checkQuality(root, c, specs, report, change, local, capability));
+  if (!findings.some(finding => ['evidence-scope-mismatch', 'stale-evidence', 'unverifiable-evidence'].includes(finding.code))) {
+    evidenceStatus = 'assessed';
+  }
   add('sufficiency-not-assessed', 'Execution and linkage do not prove assertion quality; review the assertions against the scenarios.', 'info');
-  return findings;
+  return finish();
 }

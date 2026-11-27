@@ -1,0 +1,1 @@
+Build the scope summary from the scenarios selected during the existing check. Report permanent capabilities outside that selection separately. Distinguish evaluated evidence from evidence that was disabled, unavailable, or unusable. Reuse the existing findings to identify unusable reports. Keep the exported check function's finding array for current callers.

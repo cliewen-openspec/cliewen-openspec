@@ -209,6 +209,8 @@ Task verification follows [evidence-first verification](../configuration.md#evid
 `--change` is supported only by check; `--fail-on-pending` is only supported by check. Check is read-only and does not recover a transaction or generate evidence. The separate [Node test adapter](../testing/evidence.md#collect-evidence-for-one-change) also accepts `--change NAME` when collecting reports. Use the same change name for collection and checking; a mismatched declared scope is an error.
 
 
+The development CLI adds an `assessment` object to its JSON result alongside `ok` and `findings`. It shows the requested scope, selected scenarios, evidence status, and other permanent capabilities. Terminal output summarizes the same scope. See [what the checker assessed](../testing/evidence.md#see-what-the-checker-assessed).
+
 ## recover
 
 ```sh
