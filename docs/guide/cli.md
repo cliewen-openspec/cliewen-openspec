@@ -5,7 +5,7 @@ type: reference
 
 Run commands from the project root. All commands accept `--root PATH` to select another project. For example, `npx --no-install cliewen-openspec check --root ../my-project --json`. The examples below omit `npx --no-install` for readability.
 
-This reference covers Cliewen 0.7.0. Use the bundled reference for an older package.
+This reference covers Cliewen 0.8.0. Use the bundled reference for an older package.
 
 ## init
 
@@ -209,7 +209,7 @@ Task verification follows [evidence-first verification](../configuration.md#evid
 `--change` is supported only by check; `--fail-on-pending` is only supported by check. Check is read-only and does not recover a transaction or generate evidence. The separate [Node test adapter](../testing/evidence.md#collect-evidence-for-one-change) also accepts `--change NAME` when collecting reports. Use the same change name for collection and checking; a mismatched declared scope is an error.
 
 
-The development CLI adds an `assessment` object to its JSON result alongside `ok` and `findings`. It shows the requested scope, selected scenarios, evidence status, and other permanent capabilities. Terminal output summarizes the same scope. See [what the checker assessed](../testing/evidence.md#see-what-the-checker-assessed).
+The JSON result includes an `assessment` object alongside `ok` and `findings`. It shows the requested scope, selected scenarios, evidence status, and other permanent capabilities. Terminal output summarizes the same scope. See [what the checker assessed](../testing/evidence.md#see-what-the-checker-assessed).
 
 ## recover
 

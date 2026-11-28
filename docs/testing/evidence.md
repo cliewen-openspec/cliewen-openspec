@@ -96,7 +96,7 @@ The adapter expects direct Surefire `TEST-*.xml` files from a single command. Ke
 
 ## Combine reports from different runners
 
-The development CLI can compose original version 1 reports from separate test commands. Retain each input under a distinct Git-ignored path. Every report must identify the current clean Git commit and use the same scope. For example, collect both source reports with capability scope `checkout`:
+Cliewen composes original version 1 reports from separate test commands. Retain each input under a distinct Git-ignored path. Every report must identify the current clean Git commit and use the same scope. For example, collect both source reports with capability scope `checkout`:
 
 ```sh
 cliewen-openspec evidence compose .tmp/unit.json .tmp/slice.json
@@ -165,7 +165,7 @@ Use the same capability name for both commands. The most recent collection repla
 
 ## See what the checker assessed
 
-The development CLI reports assessment scope. When you adopt Cliewen one capability at a time, keep the other project checks in CI. For example, compose the reports for `checkout` and run `cliewen-openspec check --capability checkout --json`. If `billing` has a permanent spec and still uses the existing project checks, it appears in `assessment.outsideScopeCapabilities`.
+When you adopt Cliewen one capability at a time, keep the other project checks in CI. For example, compose the reports for `checkout` and run `cliewen-openspec check --capability checkout --json`. If `billing` has a permanent spec and still uses the existing project checks, it appears in `assessment.outsideScopeCapabilities`.
 
 Read `ok` or the exit code for the pass or fail result. Use `assessment.requested` for the requested scope and `assessment.selected` for the source specs, capabilities, and count of selected scenarios. A delta selection covers the scenarios in that change. A change that uses `skip_specs` and checks evidence selects permanent specs.
 
