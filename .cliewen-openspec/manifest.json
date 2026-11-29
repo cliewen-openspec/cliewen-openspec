@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.8.1",
   "files": {
     ".cliewen-openspec/templates/decision.md": "ede7f369e224f8995fb8869069fc484b2b8c3b306c52d25532a701f4f0ad32c4",
     "openspec/schemas/cliewen-delivery/schema.yaml": "bf837db5c31c4b6cf90fc2b8501cca607c732fb44d387b31e87a24c6f06cdb29",
