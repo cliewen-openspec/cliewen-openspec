@@ -97,6 +97,7 @@ Test-type: Integration
 - **THEN** the combined report retains both results and passes the matching capability check
 - **AND** a failed runner remains visible in the combined report and fails the check
 - **AND** stale, mismatched, or conflicting inputs are rejected
+- **AND** too few inputs invalidate the previous report once the output is safe to replace
 
 ### Requirement: Report assessed execution scope
 
@@ -109,3 +110,5 @@ Test-type: Integration
 - **THEN** the output identifies checkout as assessed and the other capability as outside the selection
 - **AND** the existing check result and exit code remain available to CI
 - **AND** disabled or unusable execution evidence cannot be described as assessed
+- **AND** invalid evidence reports preserve the requested and selected scope in the failure response
+- **AND** ordinary Markdown files do not add entries to the capability lists
