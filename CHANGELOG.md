@@ -4,6 +4,8 @@ Changes that matter to projects using Cliewen for OpenSpec.
 
 ## Unreleased
 
+## 0.8.1 (2026-11-29)
+
 - Invalidate old evidence when composition receives too few reports. Keep the check scope visible when a report is invalid, and list only spec-backed capabilities.
 
 ## 0.8.0 (2026-11-28)
