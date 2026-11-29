@@ -64,6 +64,9 @@ test('compose runner evidence for separate required types [EVID-003] [Test-type:
   compose();
   assert.match(compose(2, '.cliewen-openspec/evidence.json').error, /cannot also be a source/);
   assert.deepEqual(read().results, [unitRow, integrationRow]);
+  assert.match(cliewen(['evidence', 'compose', 'runs/unit.json'], 2).error, /at least two/);
+  assert.equal(fs.existsSync(output), false);
+  assert.ok(verify(1).findings.some(finding => finding.code === 'evidence-not-configured'));
   for (const [input, expected] of [
     [{...integration, revision: 'f'.repeat(40)}, /revision differs/],
     [{...integration, scope: {change: 'checkout'}}, /scope differs/],

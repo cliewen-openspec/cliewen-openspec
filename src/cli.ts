@@ -108,7 +108,8 @@ try {
       ...(outsideScopeCapabilities.length ? [`Outside the selection: ${outsideScopeCapabilities.join(', ')}.`] : []),
       ...result.findings.map(f => `${f.severity.toUpperCase()} ${f.code}: ${f.message}`),
     ].join('\n'));
-    process.exitCode = result.ok ? 0 : 1;
+    if (!json && result.error !== undefined) console.error(result.error);
+    process.exitCode = result.error === undefined ? (result.ok ? 0 : 1) : 2;
   } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {

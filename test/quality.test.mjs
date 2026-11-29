@@ -330,6 +330,7 @@ test('report the assessed capability during staged adoption [EVID-004] [Test-typ
   f.write('.gitignore', '/reports/\n');
   f.write('openspec/specs/count/spec.md', requirement('COUNT-001').replace('Test-type: Unit', 'Test-type: Unit\nTest-type: Integration'));
   f.write('openspec/specs/billing/spec.md', '#### Scenario: Reject a negative bill\n- **THEN** billing rejects the input\n');
+  f.write('openspec/specs/billing/examples/notes.md', '# Billing example notes\n');
   f.write('billing.cjs', "module.exports = amount => { if (amount < 0) throw new Error('Negative bill'); return amount; };\n");
   f.write('billing.test.cjs', "require('node:test')('external billing verification', () => require('node:assert/strict').throws(() => require('./billing.cjs')(-1), /Negative bill/));\n");
   f.write('openspec/changes/adjust-count/specs/count/spec.md', '## ADDED Requirements\n' + requirement('COUNT-001'));
@@ -360,6 +361,18 @@ test('report the assessed capability during staged adoption [EVID-004] [Test-typ
   assert.equal(verify(1).assessment.evidenceStatus, 'unavailable');
   fs.unlinkSync(report);
   assert.deepEqual(verify(1).assessment, {...summary, evidenceStatus: 'unavailable'});
+  for (const [contents, error] of [
+    ['{broken', /JSON/],
+    [JSON.stringify({version: 1, revision: 'f'.repeat(40), scope, execution: {exitCode: 0}, results: [null]}), /Invalid evidence result/],
+  ]) {
+    fs.writeFileSync(report, contents);
+    const invalid = verify(2);
+    assert.equal(invalid.ok, false);
+    assert.match(invalid.error, error);
+    assert.deepEqual(invalid.assessment, {...summary, evidenceStatus: 'unavailable'});
+    assert.match(run(checkArgs, 2), /Execution evidence: unavailable\./);
+  }
+
 
   f.collect([f.positive], {scope: {change: 'adjust-count'}});
   const delta = JSON.parse(run([cli, 'check', '--change', 'adjust-count', '--json']));

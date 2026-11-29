@@ -4,6 +4,8 @@ Changes that matter to projects using Cliewen for OpenSpec.
 
 ## Unreleased
 
+- Invalidate old evidence when composition receives too few reports. Keep the check scope visible when a report is invalid, and list only spec-backed capabilities.
+
 ## 0.8.0 (2026-11-28)
 
 - See which capabilities and scenarios a check assessed. Terminal and JSON output show the selection, evidence status, and capabilities outside it. [Read the assessment scope](docs/testing/evidence.md#see-what-the-checker-assessed)

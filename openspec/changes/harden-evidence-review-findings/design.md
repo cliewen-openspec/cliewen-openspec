@@ -1,0 +1,1 @@
+Check the output path and aliases before invalidation. Check the input count after invalidation. Separate report parsing from evaluation so the CLI can report unusable evidence at the selected scope while library callers retain their exception behavior. Use spec.md paths for capability names.

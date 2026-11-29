@@ -105,7 +105,7 @@ cliewen-openspec check --capability checkout --json
 
 The command writes to the configured `evidence.report` path. Keep that path Git-ignored and separate from the inputs. The combined report retains the test results, and its `sources` list records each original file, SHA-256, runner exit code, and result count. Results are grouped in source order.
 
-Composition exits 0 when every runner exited zero. It exits 1 when a runner failed and still writes the report so `check` can report the failure. Invalid inputs exit 2. The command rejects stale revisions, different scopes, duplicate test identities for the same acceptance ID, and already combined inputs. After it confirms the output is safe to replace, it invalidates any previous report before reading the sources.
+Composition exits 0 when every runner exited zero. It exits 1 when a runner failed and still writes the report so `check` can report the failure. Invalid inputs exit 2. The command rejects stale revisions, different scopes, duplicate test identities for the same acceptance ID, and already combined inputs. After it confirms the output is safe to replace, it invalidates any previous report before checking how many inputs it received or reading them.
 
 ## Collect evidence for one change
 
@@ -172,7 +172,7 @@ Read `ok` or the exit code for the pass or fail result. Use `assessment.requeste
 | `assessment.evidenceStatus` | Meaning |
 |---|---|
 | `assessed` | The checker evaluated a report attributable to the selection and current revision. Read the findings for failures or missing required results. |
-| `unavailable` | The checker selected scenarios but lacked a usable report for them. Findings identify missing, stale, mismatched, or unverifiable evidence. |
+| `unavailable` | The checker selected scenarios but lacked a usable report for them. Findings identify missing, stale, mismatched, or unverifiable evidence. Invalid reports exit 2 and include the assessment and an error message. |
 | `not-assessed` | Execution evidence was disabled or the workflow stopped before product evidence checks. |
 
 ## Check evidence before merge

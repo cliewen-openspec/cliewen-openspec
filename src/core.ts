@@ -554,16 +554,18 @@ export function scenarios(root: string, change?: string, capability?: string): {
 }
 export function git(root: string, args: string[]): string { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
 export function check(root: string, change?: string, failPending = false, capability?: string): Finding[] {
-  return evaluateCheck(root, change, failPending, capability).findings;
+  const result = evaluateCheck(root, change, failPending, capability);
+  if (result.reportError !== undefined) throw result.reportError;
+  return result.findings;
 }
 
 export function checkReport(root: string, change?: string, failPending = false, capability?: string) {
-  const {findings, selection, evidenceStatus} = evaluateCheck(root, change, failPending, capability);
+  const {findings, selection, evidenceStatus, reportError} = evaluateCheck(root, change, failPending, capability);
   const requested = capability ? {kind: 'capability', name: capability}
     : change ? {kind: 'change', name: change} : {kind: 'permanent-specs'};
   const capabilitiesFromFiles = (files: string[], specRoot: string) => [...new Set(files.flatMap(file => {
     const parts = path.relative(specRoot, file).split(path.sep);
-    return parts.length > 1 ? [parts.slice(0, -1).join('/')] : [];
+    return parts.length > 1 && parts.at(-1) === 'spec.md' ? [parts.slice(0, -1).join('/')] : [];
   }))].sort();
   const permanentRoot = local(root, 'openspec/specs');
   const selected = selection && {
@@ -574,8 +576,9 @@ export function checkReport(root: string, change?: string, failPending = false, 
   };
   const allCapabilities = capabilitiesFromFiles(markdowns(permanentRoot), permanentRoot);
   return {
-    ok: !findings.some(finding => finding.severity === 'error'),
+    ok: reportError === undefined && !findings.some(finding => finding.severity === 'error'),
     findings,
+    ...(reportError === undefined ? {} : {error: reportError instanceof Error ? reportError.message : String(reportError)}),
     assessment: {
       requested,
       selected: selected ?? null,
@@ -585,10 +588,26 @@ export function checkReport(root: string, change?: string, failPending = false, 
   };
 }
 
+function readCheckReport(reportPath: string) {
+  const report = JSON.parse(read(reportPath));
+  if (!report || report.version !== 1 || typeof report.revision !== 'string' || !/^[a-f0-9]{40,64}$/.test(report.revision) || !Array.isArray(report.results)) throw Error('Invalid evidence report: expected version 1, full revision and results');
+  if (report.scope !== undefined) {
+    keys(report.scope, ['change', 'capability'], 'evidence scope');
+    const entries = Object.entries(report.scope);
+    if (entries.length !== 1 || typeof entries[0][1] !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entries[0][1])) throw Error('Invalid evidence scope: expected one kebab-case change or capability name');
+    if (report.execution === undefined) throw Error('Scoped evidence requires the complete test runner exit code');
+  }
+  if (report.execution !== undefined && (!report.execution || !Number.isInteger(report.execution.exitCode))) throw Error('Invalid evidence execution result');
+  for (const r of report.results) {
+    if (!r || typeof r.scenario !== 'string' || typeof r.test !== 'string' || !r.test || !['passed','failed','skipped','pending','manual'].includes(r.outcome)) throw Error('Invalid evidence result');
+  }
+  return report;
+}
+
 function evaluateCheck(root: string, change?: string, failPending = false, capability?: string) {
   let selection: {source: 'permanent-specs' | 'change-deltas'; scenarios: ReturnType<typeof scenarios>} | undefined;
   let evidenceStatus: 'not-assessed' | 'unavailable' | 'assessed' = 'not-assessed';
-  const finish = () => ({findings, selection, evidenceStatus});
+  const finish = (reportError?: unknown) => ({findings, selection, evidenceStatus, reportError});
   let skipSpecs = false;
   const findings: Finding[] = []; const add = (code: string, message: string, severity: Finding['severity'] = 'error') => findings.push({ code, severity, message });
   const c = config(root);
@@ -652,17 +671,13 @@ function evaluateCheck(root: string, change?: string, failPending = false, capab
   }
   const reportPath = local(root, c.evidence.report);
   if (!fs.existsSync(reportPath)) { add('evidence-not-configured', `No report at ${c.evidence.report}`); return finish(); }
-  const report = JSON.parse(read(reportPath));
-  if (!report || report.version !== 1 || typeof report.revision !== 'string' || !/^[a-f0-9]{40,64}$/.test(report.revision) || !Array.isArray(report.results)) throw Error('Invalid evidence report: expected version 1, full revision and results');
+  let report: ReturnType<typeof readCheckReport>;
+  try { report = readCheckReport(reportPath); }
+  catch (error) { return finish(error); }
   if (report.scope !== undefined) {
-    keys(report.scope, ['change', 'capability'], 'evidence scope');
-    const entries = Object.entries(report.scope);
-    if (entries.length !== 1 || typeof entries[0][1] !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entries[0][1])) throw Error('Invalid evidence scope: expected one kebab-case change or capability name');
-    const [kind, name] = entries[0];
+    const [kind, name] = Object.entries(report.scope)[0];
     if (name !== (kind === 'change' ? change : capability)) add('evidence-scope-mismatch', `Report is scoped to ${kind} ${name}. Collect evidence for the requested scope.`);
-    if (report.execution === undefined) throw Error('Scoped evidence requires the complete test runner exit code');
   } else if (capability !== undefined) add('evidence-scope-mismatch', `Collect evidence with --capability ${capability}.`);
-  if (report.execution !== undefined && (!report.execution || !Number.isInteger(report.execution.exitCode))) throw Error('Invalid evidence execution result');
   if (report.execution?.exitCode !== undefined && report.execution.exitCode !== 0) add('runner-failed', `Test runner exited ${report.execution.exitCode}`);
   try {
     if (git(root, ['rev-parse', 'HEAD']) !== report.revision) add('stale-evidence', 'Report revision differs from HEAD');
@@ -671,7 +686,6 @@ function evaluateCheck(root: string, change?: string, failPending = false, capab
   const seen = new Set<string>(); const tests = new Set<string>();
   const passedTypes = new Map<string, Set<string>>();
   for (const r of report.results) {
-    if (!r || typeof r.scenario !== 'string' || typeof r.test !== 'string' || !r.test || !['passed','failed','skipped','pending','manual'].includes(r.outcome)) throw Error('Invalid evidence result');
     const key = `${r.scenario}:${r.test}`; if (tests.has(key)) add('duplicate-test-result', key); tests.add(key);
     if (!ids.has(r.scenario)) add('unknown-ac-reference', r.scenario); else seen.add(r.scenario);
     if (typeof r.testType !== 'string' || !r.testType.trim()) add('missing-test-type', key);

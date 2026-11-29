@@ -37,7 +37,6 @@ function validateReport(value: unknown, source: string): asserts value is Report
 }
 
 export function composeExecutionEvidence(root: string, filenames: string[]) {
-  if (filenames.length < 2) throw Error('Pass at least two original reports to evidence compose');
   return withStateLock(root, () => {
     const settings = config(root);
     const output = local(root, settings.evidence.report);
@@ -49,6 +48,7 @@ export function composeExecutionEvidence(root: string, filenames: string[]) {
       execFileSync('git', ['-C', root, 'check-ignore', '-q', '--', output], {stdio: 'ignore'});
     } catch { throw Error('The combined evidence output must be Git-ignored and untracked'); }
     fs.rmSync(output, {force: true});
+    if (filenames.length < 2) throw Error('Pass at least two original reports to evidence compose');
     if (new Set(inputs.map(comparePath)).size !== inputs.length) throw Error('Pass each source report once');
 
     const revision = git(root, ['rev-parse', 'HEAD']);
