@@ -4,6 +4,8 @@ Changes that matter to projects using Cliewen for OpenSpec.
 
 ## Unreleased
 
+## 0.8.2 (2026-11-30)
+
 - Delivery and Combined now suggest describing the user's situation when it helps narrow an acceptance criterion.
 
 ## 0.8.1 (2026-11-29)
