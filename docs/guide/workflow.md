@@ -19,6 +19,8 @@ For consequential choices, identify the riskiest assumption, an alternative, a c
 
 Version 0.2.0 adds `.cliewen-openspec/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. A separate `goal.md` is optional. Keep unknown intent and success measures unknown until there is a source for them.
 
+When the user's situation helps you narrow an acceptance criterion, describe it in a sentence. Suppose a release manager is deciding whether to ship and only one of two required CI reports has arrived. That detail suggests a concrete criterion: when a required report is missing, the assessment identifies which one. If the expected behavior is already clear, go straight to the OpenSpec scenario.
+
 A journey is useful when a user needs several capabilities to achieve an outcome. Keep behavioral rules in OpenSpec and link to them by descriptive title. For a small correction, the existing explanation is often enough; no new document or interview is required.
 
 This illustrative invoicing example has a proposed outcome: a reviewer can pass the selected paid-invoice totals to an accountant without entering the totals again. It describes an example product, not a Cliewen feature or observed user feedback:

@@ -81,6 +81,17 @@ test('pre-change reference resolves learning policy before planning and the docu
   assert.equal(fs.existsSync(path.join(root, 'docs/learnings')), false);
 });
 
+test('optional use situation in installed spec instructions [SCOPE-004] [Test-type: Integration] [Case: drafting] [Coverage: positive]', t => {
+  const root = fixture(t);
+  init(root, false, false);
+  for (const name of ['delivery', 'all']) {
+    const schema = parse(read(root, `openspec/schemas/cliewen-${name}/schema.yaml`));
+    const specs = schema.artifacts.find(artifact => artifact.id === 'specs');
+    assert.match(specs.instruction, /situation helps narrow an acceptance criterion/);
+    assert.match(specs.instruction, /skip the description without explanation/);
+  }
+});
+
 for (const [criterion, title, coverage, phrases] of [
   ['SCOPE-001', 'transition', 'positive', ['as-is', 'to-be', 'gaps and dependencies', 'docsRoot/analysis', 'docsRoot/design', 'Human agreement']],
   ['SCOPE-002', 'routine', 'negative', ['Routine work with a clear path needs no separate analysis']],

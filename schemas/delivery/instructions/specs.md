@@ -1,4 +1,5 @@
 Use OpenSpec ADDED/MODIFIED/REMOVED/RENAMED Requirements sections, ### Requirement and #### Scenario headings with WHEN/THEN steps.
+When a user's situation helps narrow an acceptance criterion, briefly describe the circumstance that matters and express the expected outcome in the OpenSpec scenario. If the criterion is already clear, skip the description without explanation.
 New capabilities need a meaningful ## Purpose.
 MODIFIED must copy the entire existing requirement and all scenarios.
 With evidence enabled, preserve stable bracketed AC IDs and Test-type.

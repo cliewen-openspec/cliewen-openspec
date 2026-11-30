@@ -19,7 +19,7 @@
     "work-scoping": {
       "prefix": "SCOPE",
       "previousPrefixes": [],
-      "highWater": 3
+      "highWater": 4
     },
     "evidence-first-verification": {
       "prefix": "EVID",
