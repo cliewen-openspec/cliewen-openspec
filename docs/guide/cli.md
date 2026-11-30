@@ -25,13 +25,13 @@ Version 0.2.0 also installs manifest-owned planning, closure, and prototype refe
 
 It also installs `.cliewen-openspec/product-context.md` for optional product intent and journeys. It creates no project goal or journey documents; existing records, configuration, and OpenSpec integrations retain their ownership. See [the workflow example](workflow.md#keep-the-users-outcome-in-view).
 
-Development source additionally installs `.cliewen-openspec/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits. Published 0.2.0 does not install this reference.
+Cliewen also installs `.cliewen-openspec/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits. Published 0.2.0 does not install this reference.
 
-Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Development source requires Node 22.12+ and stable OpenSpec 1.15.0+; published 0.2.0 retains Node 20.19+. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
+Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Cliewen requires Node 22.12+ and stable OpenSpec 1.15.0+; published 0.2.0 retains Node 20.19+. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
 
 ## Choose or change a setup profile
 
-In the development version, interactive `init` asks how you work on the project. Choose **Solo**, **Team**, or **Choose later**. For a script, pass the profile explicitly or omit it to keep the ordinary setup. Previews and JSON mode run without prompts.
+Interactive `init` asks how you work on the project. Choose **Solo**, **Team**, or **Choose later**. For a script, pass the profile explicitly or omit it to keep the ordinary setup. Previews and JSON mode run without prompts.
 
 ```sh
 cliewen-openspec init --profile solo --json
@@ -91,7 +91,7 @@ Inspect `categories` and `findings` in JSON. Status distinguishes `passed`, `iss
 
 ### Check external links
 
-The development version can check public HTTP and HTTPS destinations from the same selected Markdown files. Run it when reviewing or maintaining external links:
+Use `--external-links` to check public HTTP and HTTPS destinations from the same selected Markdown files. Run it when reviewing or maintaining external links:
 
 ```sh
 cliewen-openspec docs check --external-links
@@ -115,7 +115,7 @@ Refreshes or repairs owned schema files and templates using the installed packag
 
 Configuration, default schema, AC registry, authored changes/docs, and evidence are preserved. Apply recovers an interrupted transaction first and uses rollback; dry-run does neither. The command has no `--default` or force option. Usage, config, ownership, or write failures exit 2; success exits 0. See [the update guide](updating.md) for the full workflow and conflict rules.
 
-Development output adds `installedVersion` (null before first installation), `targetVersion`, `compatibility`, `creates`, `replaces`, and `recoveredTransaction`. Existing `dryRun`, `writes`, and `deletes` remain. `creates` and `replaces` partition `writes`; deleted paths remain in `deletes`. Preview applies no resource changes. Apply checks current inputs again, so a conflicting edit made after preview still blocks it. If apply restores a preceding transaction, the result or subsequent error reports that recovery separately.
+Update output includes `installedVersion` (null before first installation), `targetVersion`, `compatibility`, `creates`, `replaces`, and `recoveredTransaction`. Existing `dryRun`, `writes`, and `deletes` remain. `creates` and `replaces` partition `writes`; deleted paths remain in `deletes`. Preview applies no resource changes. Apply checks current inputs again, so a conflicting edit made after preview still blocks it. If apply restores a preceding transaction, the result or subsequent error reports that recovery separately.
 
 ## uninstall
 
@@ -137,7 +137,7 @@ cliewen-openspec ac next EXP
 
 Allocates one ID and writes the registry. The capability must be registered in `ac.capabilities`. The positional form accepts only a registered active prefix. There is no implicit global prefix. This command has no dry-run or JSON option.
 
-The allocator considers the stored high-water mark and bracketed IDs in OpenSpec Markdown, including active and archived changes. Commit the registry. Local mode does not coordinate independent clones; development source adds [optional Git coordination](#ac-coordinate-sync-resume-and-abandon).
+The allocator considers the stored high-water mark and bracketed IDs in OpenSpec Markdown, including active and archived changes. Commit the registry. Local mode does not coordinate independent clones. To reserve IDs across clones, enable [Git coordination](#ac-coordinate-sync-resume-and-abandon).
 
 ## ac rename-prefix
 
@@ -149,7 +149,7 @@ Updates config and registry together. It preserves existing IDs and continues th
 
 ## ac coordinate, sync, resume, and abandon
 
-These commands are available in development source, after published 0.2.0. Local allocation remains the default. Choose coordination for concurrent agents or contributors, including solo projects using several clones or worktrees.
+Local allocation remains the default. Choose coordination for concurrent agents or contributors, including solo projects using several clones or worktrees.
 
 ```sh
 cliewen-openspec ac coordinate origin

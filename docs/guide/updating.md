@@ -105,4 +105,4 @@ The first command changes the dependency and lockfile. The preview reports integ
 
 On Windows, committed links need Developer Mode and Git's `core.symlinks` enabled. If links check out as text files, native update restores tool skill copies. See [OpenSpec's upgrade instructions](https://openspec.dev/docs/upgrade-to-2) for the supported setup and customization rules.
 
-Development-source Cliewen checks cover repository-local OpenSpec 2 workflows. External stores and multi-repo evidence require separate support; source init/update reject those layouts before recovery or installation writes. Published 0.2.0 predates these new layout checks. Use a project with local specs and changes for this integration.
+Cliewen checks cover repository-local OpenSpec 2 workflows. External stores and multi-repo evidence require separate support; init and update reject those layouts before recovery or installation writes. Published 0.2.0 predates these new layout checks. Use a project with local specs and changes for this integration.

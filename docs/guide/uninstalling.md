@@ -51,4 +51,4 @@ Review the resulting Git diff. `check` reports not-installed after removal; run 
 
 ## Remove optional archive guidance
 
-If you added the [archive operation entry](workflow.md#use-the-reference-from-a-separate-archive-session) for the development-source closure reference, remove that exact entry from `operations.archive.guidance` in `openspec/config.yaml` when uninstalling. Preserve other entries and settings. The installer preserves this project-owned configuration even though it removes its unchanged closure reference. A stale pointer does not disable native archive, but the agent must report that it cannot load the reference.
+If you added the [archive operation entry](workflow.md#use-the-reference-from-a-separate-archive-session) for the installed closure reference, remove that exact entry from `operations.archive.guidance` in `openspec/config.yaml` when uninstalling. Preserve other entries and settings. The installer preserves this project-owned configuration even though it removes its unchanged closure reference. A stale pointer does not disable native archive, but the agent must report that it cannot load the reference.

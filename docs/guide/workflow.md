@@ -19,7 +19,7 @@ For consequential choices, identify the riskiest assumption, an alternative, a c
 
 Version 0.2.0 adds `.cliewen-openspec/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. A separate `goal.md` is optional. Keep unknown intent and success measures unknown until there is a source for them.
 
-When the user's situation helps you narrow an acceptance criterion, describe it in a sentence. Suppose a release manager is deciding whether to ship and only one of two required CI reports has arrived. That detail suggests a concrete criterion: when a required report is missing, the assessment identifies which one. If the expected behavior is already clear, go straight to the OpenSpec scenario.
+In Delivery and Combined, describe the user's situation when it helps you narrow an acceptance criterion. Suppose a release manager is deciding whether to ship and only one of two required CI reports has arrived. One useful criterion is that the assessment names the missing report. If the expected behavior is already clear, go straight to the OpenSpec scenario.
 
 A journey is useful when a user needs several capabilities to achieve an outcome. Keep behavioral rules in OpenSpec and link to them by descriptive title. For a small correction, the existing explanation is often enough; no new document or interview is required.
 
@@ -45,7 +45,7 @@ During review and closure, reconcile affected explanations with actual behavior.
 
 ### Select relevant project knowledge
 
-Development source adds optional context selection; published 0.2.0 does not include it. Guided selection is enabled by default after installing the development build and refreshing its resources with `cliewen-openspec update`. Missing settings also use guided; an explicit `contextSelection: {mode: off}` in `.cliewen-openspec/config.yaml` disables the extra pass and stays preserved during updates. It changes guidance for subsequent instruction retrieval, not existing proposals or documents.
+Guided context selection is the default. After upgrading the package, refresh the installed guidance with `cliewen-openspec update`. An explicit `contextSelection: {mode: off}` in `.cliewen-openspec/config.yaml` disables the extra pass and stays preserved during updates. It changes guidance for subsequent instruction retrieval, not existing proposals or documents.
 
 For an invoice export, the agent can use OpenSpec's spec inventory and focused overview, read the relevant scenarios, then select the current encoding decision and an applicable data-preservation constraint from existing indexes. Filenames, folders, README overviews, headings and frontmatter such as `title`, `status` and `scope` help select candidates under the project's conventions. A superseded encoding decision is historical context. A broken link to a required constraint is a gap to resolve; it does not justify inventing that constraint or reading every document.
 
@@ -79,7 +79,7 @@ This skips planning-authority discovery, ticket access, and plan maintenance whi
 
 ### Make guidance available before creating a change
 
-Schemas supply instructions after the agent retrieves them. To request assessment before change creation, add the [context-entry rule](../configuration.md#instructions-before-context-collection) to your existing agent instruction file, such as `AGENTS.md`. The development-source reference resolves the learning policy before broader context collection, even when planning is disabled.
+Schemas supply instructions after the agent retrieves them. To request assessment before change creation, add the [context-entry rule](../configuration.md#instructions-before-context-collection) to your existing agent instruction file, such as `AGENTS.md`. The installed reference resolves the learning policy before broader context collection, even when planning is disabled.
 
 Installation writes the reference, but does not edit your agent file or OpenSpec-generated skills. Without this opt-in, schema guidance cannot guarantee assessment before a change is created. This is agent guidance, not an automatic hook or a CLI check of decision quality.
 
@@ -162,7 +162,7 @@ Once you are satisfied, authorize implementation. With the defaults, every imple
 
 ## Review delivery scope
 
-In the development version, Delivery and Combined delivery guide the agent through two scope reviews. The first compares the complete plan with the original request and any accepted amendments. The second compares the actual diff, tests, and affected documentation with that same scope before archive.
+During delivery, the Delivery and Combined schemas guide the agent through two scope reviews. The first compares the complete plan with the original request and any accepted amendments. The second compares the actual diff, tests, and affected documentation with that same scope before archive.
 
 | Finding | Before implementation | Before archive |
 | --- | --- | --- |
@@ -252,7 +252,7 @@ Cliewen's instruction to check evidence is guidance. The alpha does not intercep
 
 ## Inspect required CI checks
 
-Development source offers `cliewen-openspec ci inspect` for integration review. Select your repository and expected checks in [CI-inspection settings](../configuration.md#ci-requirement-inspection-in-development-source), then run the command when those requirements matter to the work. Published 0.2.0 does not include it.
+Use `cliewen-openspec ci inspect` during integration review. Select your repository and expected checks in [CI-inspection settings](../configuration.md#ci-requirement-inspection-in-development-source), then run the command when those requirements matter to the work.
 
 A solo project might select its test check; a team might also select lint or another required check. Both retain their own branch and approval policies. Inspection defaults to advisory and reports observed, missing or unknown requirements. Visible bypass exceptions and hidden information remain separate from the requirement itself. Keep the actual target, time and limitations in a useful handoff; no separate report is required.
 
@@ -279,7 +279,7 @@ If you authorize fixes, the agent addresses confirmed medium, high, and blocking
 
 ### Release notes when closing a change
 
-In the development version, the agent checks what changed for users before archiving a delivery. A new CLI option or a corrected usage example may deserve a short entry. An internal refactor that leaves user behavior unchanged usually needs no note.
+The agent checks what changed for users before archiving a delivery. A new CLI option or a corrected usage example may deserve a short entry. An internal refactor that leaves user behavior unchanged usually needs no note.
 
 The agent follows your project's release-note convention. For example, it can add an entry under `Unreleased` in `CHANGELOG.md` or use a clear pending section in `VERSIONS.md`. If a note already covers the change, it updates that entry. Teams that keep one note per change can point to their existing notes directory.
 

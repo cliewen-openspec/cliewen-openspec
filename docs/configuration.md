@@ -17,25 +17,27 @@ OpenSpec has its own installation requirements:
 
 | Installation | Node requirement |
 |---|---|
-| Cliewen development source | Node 22.12+ |
+| Cliewen 0.8.1 | Node 22.12+ |
 | Published Cliewen 0.1.0 and 0.2.0 | Node 20.19+ |
-| OpenSpec 1.15.0 via npm | Compatible with Cliewen's development minimum |
+| OpenSpec 1.15.0 via npm | Compatible with Cliewen's Node minimum |
 | OpenSpec 1.17.0 or 2.0.0 via npm | Node 22.12+ |
 | OpenSpec standalone binary | No Node runtime for OpenSpec itself; Cliewen still needs Node |
 
-Use Node 22.12+ for the current worked guide and development package. See [OpenSpec's release notes](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) for its own runtime requirements.
+Use Node 22.12+ for the worked guide. See [OpenSpec's release notes](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) for its own runtime requirements.
 
 The minimum is a compatibility floor, not proof that every newer release has been tested. A future Cliewen release may raise its OpenSpec or Node minimum. Review that release's requirements before upgrading.
 
-Init/update check the target package's minimums, including previews, before recovery or installation writes. The development floor is Node 22.12+; published 0.2.0 checks its original Node 20.19+ floor. Published 0.1.0 does not perform these checks. No persistent success cache is used. Documentation checks independently reject unsupported Node; explicit `recover` remains available to restore an interrupted transaction.
+Init/update check the target package's minimums, including previews, before recovery or installation writes. Version 0.2.0 checks its original Node 20.19+ floor. Published 0.1.0 does not perform these checks. No persistent success cache is used. Documentation checks independently reject unsupported Node; explicit `recover` remains available to restore an interrupted transaction.
 
 The check uses the project's resolvable OpenSpec npm installation first, otherwise the CLI on PATH, including a standalone executable. It runs that installation's public `--version`; an incompatible or broken selected local installation does not fall back to a global version. Output identifies the source and detected versions. Missing tools, invalid/prerelease versions, execution failure, or a probe exceeding five seconds stop init/update with an actionable error. Cliewen neither downloads nor upgrades OpenSpec during this check.
 
 Version 0.8.1 accepts ownership manifests from 0.1.0 through 0.8.1. Alpha manifests, unknown formats, and downgrades are rejected. See [updating an installation](guide/updating.md) for preview and apply examples.
 
-## Documentation checks in development source
+<a id="documentation-checks-in-development-source"></a>
 
-Published 0.2.0 does not include these settings or `cliewen-openspec docs check`. In development source, standard installation includes the Mermaid parser; no extra diagram tool is required. The command reads selected Markdown without changing files, installing tools or contacting services.
+## Documentation checks
+
+The standard installation includes the Mermaid parser. By default, `cliewen-openspec docs check` checks selected Markdown files offline. Add `--external-links` to check public URLs.
 
 ```yaml
 documentationChecks:
@@ -72,9 +74,11 @@ Mermaid checks fenced `mermaid` blocks against the included parser's grammar and
 
 The command limits collection to 1,000 Markdown files and 10,000 directory entries, each file to 1 MiB, each diagram to 256 KiB, and parser initialization/each diagram to five seconds. Missing roots, unreadable files and exceeded limits are explicit incomplete checks. JSON reports scope counts, per-category modes/statuses and findings; `checked` counts files for links/metadata and blocks for Mermaid. Empty scope is not evidence that documentation passed. See [the command reference](guide/cli.md#docs-check).
 
-## Optional context selection in development source
+<a id="optional-context-selection-in-development-source"></a>
 
-Published 0.2.0 does not include `contextSelection`. Development source adds optional guidance for selecting relevant existing project knowledge. It defaults to guided and runs only when the agent retrieves the installed instructions. It adds no retrieval CLI or automatic document scan.
+## Optional context selection
+
+The `contextSelection` setting guides agents toward relevant project records. It defaults to guided and runs only when the agent retrieves the installed instructions. It adds no retrieval CLI or automatic document scan.
 
 ```yaml
 contextSelection:
@@ -103,15 +107,19 @@ Use filenames, folder roles, headings and indexes alongside existing frontmatter
 
 These settings guide the agent; they do not enforce file access, measure actual reads, establish complete retrieval or prove that the agent found every applicable constraint. Explicit confidentiality restrictions still apply. See [context selection in the workflow](guide/workflow.md#select-relevant-project-knowledge).
 
-## Optional product context in development
+<a id="optional-product-context-in-development"></a>
+
+## Optional product context
 
 When a gap analysis will guide scope, design, or delivery order, the agent compares the current state with the intended outcome and records options in the change. With `features.documentation` enabled, reusable analyses can live under `docsRoot/analysis`. Existing analysis and design paths take precedence. Decision records follow `features.decisions` and the project approval process.
 
 Version 0.2.0 installs `.cliewen-openspec/product-context.md` for product intent, useful cross-capability journeys, and detection of drift or scope creep. Published 0.1.0 does not contain this reference. There is no new configuration field or required artifact. `features.documentation` controls optional records under `docsRoot` or existing project paths; `features.planning` independently controls planning authority and ticket access. Disabled facilities add no corresponding work and preserve authored content. Existing supplied context still informs normal scoping. See [product intent and journeys](guide/workflow.md#keep-the-users-outcome-in-view) for an illustrative example and limits.
 
-## CI requirement inspection in development source
+<a id="ci-requirement-inspection-in-development-source"></a>
 
-Published 0.2.0 does not include `ci inspect`. Development source provides read-only inspection of required GitHub.com status checks. It requires Node 22.12+, the GitHub CLI (`gh`) in an absolute directory on PATH, and existing access to the selected repository. It uses that access without starting login. Inspecting classic protection may require administration-read permission. The report marks information it cannot obtain as unknown.
+## CI requirement inspection
+
+Use `ci inspect` to see which GitHub.com status checks are required. It requires Node 22.12+, the GitHub CLI (`gh`) in an absolute directory on PATH, and existing access to the selected repository. It uses that access without starting login. Inspecting classic protection may require administration-read permission. The report marks information it cannot obtain as unknown.
 
 ```yaml
 ciInspection:
@@ -145,7 +153,7 @@ Requests have a 10-second deadline and a 1 MiB response limit, with 60 seconds f
 
 ## Setup profiles
 
-The development CLI offers optional solo and team profiles. A new project starts with local acceptance ID allocation, per-task test guidance, evidence enabled, advisory test quality and lifecycle findings, and CI configured separately. Choosing later uses these defaults for a new project and keeps current settings in an existing one.
+The CLI offers optional solo and team profiles. A new project starts with local acceptance ID allocation, per-task test guidance, evidence enabled, advisory test quality and lifecycle findings, and CI configured separately. Choosing later uses these defaults for a new project and keeps current settings in an existing one.
 
 The solo profile asks whether multiple clones or worktrees allocate IDs at the same time. The team profile uses the same concurrency question and can suggest enabling review guidance when the team reviews changes together. Both start with the same effective settings. Settings only change when you select a recommendation.
 
@@ -165,7 +173,7 @@ readiness:
 
 ## Release notes at change closure
 
-In the development version, the agent checks by default whether delivered changes warrant a release note during the pre-archive review. Set `releaseNotes.path` to an existing repository-relative file or directory to select a destination explicitly. For example:
+The agent checks by default whether delivered changes warrant a release note during the pre-archive review. Set `releaseNotes.path` to an existing repository-relative file or directory to select a destination explicitly. For example:
 
 ```yaml
 releaseNotes:
@@ -300,7 +308,7 @@ Disabling learnings stops retrieval and maintenance guidance while preserving au
 
 ### Instructions before context collection
 
-Some agents gather project context before requesting OpenSpec instructions. Schema guidance becomes available when those instructions are read; it cannot prevent earlier reads. For development-source installations containing `.cliewen-openspec/planning.md`, add this rule to the project's existing agent instruction file, such as `AGENTS.md` or the host's equivalent:
+Some agents gather project context before requesting OpenSpec instructions. Schema guidance becomes available when those instructions are read; it cannot prevent earlier reads. For installations containing `.cliewen-openspec/planning.md`, add this rule to the project's existing agent instruction file, such as `AGENTS.md` or the host's equivalent:
 
 ```text
 Before creating or resuming an OpenSpec change, first read only .cliewen-openspec/config.yaml and .cliewen-openspec/planning.md, without batching project documents or lesson contents into that tool call. Follow the reference's learning-policy and index-first instructions before broad reads or searches, independently of features.planning. Apply its work-scoping guidance and enable planning-specific requests only when features.planning is enabled. Retrieve the selected native OpenSpec artifact or apply instructions before executing the workflow.
@@ -360,7 +368,7 @@ Declare one `Test-type: NAME` line for each required boundary. Give each mapped 
 
 For existing projects, add types to scenarios and test titles, commit the inputs, then regenerate evidence. Older reports without `testType` fail the check and are not automatically upgraded. Evidence opt-out skips these checks. Testing types do not change per-task placement or verification quality.
 
-Development source extends planning with single-authority backlog guidance and an installed `.cliewen-openspec/planning.md` reference. These additions are not in published 0.1.0. See [change scoping and optional pre-change setup](guide/workflow.md#choose-the-next-delivery).
+Guidance on using one backlog lives in the installed `.cliewen-openspec/planning.md` reference. These additions are not in published 0.1.0. See [change scoping and optional pre-change setup](guide/workflow.md#choose-the-next-delivery).
 
 The candidate supplies guidance for documentation, decisions, Mermaid, planning, and review. It does not structurally validate those documents or independently enforce agent behavior. Disabling a facility preserves authored files. Evidence opt-out skips product evidence checks; installation and registry checks still run.
 
@@ -418,9 +426,11 @@ cliewen-openspec ac next EXP                      # Same registered sequence as 
 
 Each capability owns one numeric sequence. The allocator consults the committed `.cliewen-openspec/ac-registry.json` and existing OpenSpec Markdown, including active and archived changes. It never reclaims allocated numbers. Changing padding continues the same sequence and does not rewrite existing IDs. Commit the registry together with config and specs. Published 0.2.0 supports sequential local allocation; independent branches can collide.
 
-### Optional coordination in development source
+<a id="optional-coordination-in-development-source"></a>
 
-Development source adds explicit Git coordination and serializes local writers in one worktree. Missing `.cliewen-openspec/ac-coordination.json` means local mode, with no network access for allocation. The file is project-owned and independent of `features` settings.
+### Optional coordination
+
+Cliewen serializes local allocations within one worktree. Enable Git coordination to reserve IDs across clones. Missing `.cliewen-openspec/ac-coordination.json` means local mode, with no network access for allocation. The file is project-owned and independent of `features` settings.
 
 ```json
 {"version":1,"mode":"local"}
